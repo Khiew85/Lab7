@@ -8,6 +8,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    const badgeColor = Color(0xFFFBBF24);
 
     return Scaffold(
       body: Container(
@@ -36,17 +37,17 @@ class HomePage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.12),
+                        color: badgeColor.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.25),
+                          color: badgeColor.withValues(alpha: 0.25),
                           width: 2,
                         ),
                       ),
                       child: const Icon(
                         Icons.handyman_rounded,
                         size: 72,
-                        color: Color(0xFFFBBF24),
+                        color: badgeColor,
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -66,7 +67,7 @@ class HomePage extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         height: 1.5,
-                        color: Colors.white.withOpacity(0.85),
+                        color: Colors.white.withValues(alpha: 0.85),
                       ),
                     ),
                     const SizedBox(height: 48),

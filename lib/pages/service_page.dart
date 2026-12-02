@@ -17,7 +17,6 @@ class _ServicePageState extends State<ServicePage> {
     databaseURL: 'https://flutter-app-669f8-default-rtdb.firebaseio.com',
   ).ref('services');
 
-
   final Map<String, ({IconData icon, String label})> _availableIcons = {
     'build': (icon: Icons.build_rounded, label: 'Repair'),
     'cleaning': (icon: Icons.cleaning_services_rounded, label: 'Cleaning'),
@@ -29,7 +28,7 @@ class _ServicePageState extends State<ServicePage> {
     'security': (icon: Icons.security_rounded, label: 'Security'),
   };
 
-  // CREATE & UPDATE 表单弹窗
+  // CREATE & UPDATE
   void _showServiceFormDialog({
     String? itemKey,
     Map<String, dynamic>? existingData,
@@ -55,8 +54,8 @@ class _ServicePageState extends State<ServicePage> {
             final primaryColor = Theme.of(context).colorScheme.primary;
 
             return AlertDialog(
-              shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
               title: Text(
                 isEditing ? 'Edit Service' : 'Add New Service',
                 style: const TextStyle(fontWeight: FontWeight.bold),
@@ -113,7 +112,8 @@ class _ServicePageState extends State<ServicePage> {
                                 fontWeight: isSelected
                                     ? FontWeight.w600
                                     : FontWeight.normal,
-                                color: isSelected ? Colors.white : Colors.black87,
+                                color:
+                                isSelected ? Colors.white : Colors.black87,
                               ),
                             ),
                             avatar: Icon(
@@ -140,6 +140,8 @@ class _ServicePageState extends State<ServicePage> {
                   onPressed: () async {
                     if (!formKey.currentState!.validate()) return;
 
+                    final messenger = ScaffoldMessenger.of(context);
+                    final navigator = Navigator.of(dialogContext);
                     final nowMs = DateTime.now().millisecondsSinceEpoch;
                     final payload = <String, dynamic>{
                       'title': titleController.text.trim(),
@@ -148,14 +150,14 @@ class _ServicePageState extends State<ServicePage> {
                       'updatedAt': nowMs,
                     };
 
-                    Navigator.pop(dialogContext);
+                    navigator.pop();
 
                     try {
                       if (isEditing) {
                         // UPDATE
                         await _servicesRef.child(itemKey).update(payload);
                         if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        messenger.showSnackBar(
                           const SnackBar(
                             content: Text('Service updated successfully!'),
                             backgroundColor: Color(0xFF0F766E),
@@ -166,7 +168,7 @@ class _ServicePageState extends State<ServicePage> {
                         payload['createdAt'] = nowMs;
                         await _servicesRef.push().set(payload);
                         if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        messenger.showSnackBar(
                           const SnackBar(
                             content: Text('New service added!'),
                             backgroundColor: Color(0xFF0F766E),
@@ -175,7 +177,7 @@ class _ServicePageState extends State<ServicePage> {
                       }
                     } catch (e) {
                       if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         SnackBar(
                           content: Text('Operation failed: $e'),
                           backgroundColor: Colors.red.shade700,
@@ -190,7 +192,10 @@ class _ServicePageState extends State<ServicePage> {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      titleController.dispose();
+      descController.dispose();
+    });
   }
 
   // DELETE
@@ -209,11 +214,12 @@ class _ServicePageState extends State<ServicePage> {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
             onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(dialogContext);
               try {
                 await _servicesRef.child(itemKey).remove();
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   const SnackBar(
                     content: Text('Service deleted.'),
                     backgroundColor: Colors.black87,
@@ -221,7 +227,7 @@ class _ServicePageState extends State<ServicePage> {
                 );
               } catch (e) {
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   SnackBar(
                     content: Text('Delete failed: $e'),
                     backgroundColor: Colors.red.shade700,
@@ -274,7 +280,7 @@ class _ServicePageState extends State<ServicePage> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            color: colorScheme.primary.withOpacity(0.08),
+            color: colorScheme.primary.withValues(alpha: 0.08),
             child: Row(
               children: [
                 CircleAvatar(
@@ -361,7 +367,8 @@ class _ServicePageState extends State<ServicePage> {
                   itemBuilder: (context, index) {
                     final itemKey = entries[index].key;
                     final data = entries[index].value;
-                    final title = data['title']?.toString() ?? 'Untitled Service';
+                    final title =
+                        data['title']?.toString() ?? 'Untitled Service';
                     final description = data['description']?.toString() ?? '';
                     final iconKey = data['icon']?.toString() ?? 'build';
                     final iconMeta = _availableIcons[iconKey] ??
@@ -381,7 +388,7 @@ class _ServicePageState extends State<ServicePage> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: colorScheme.primary.withOpacity(0.12),
+                                color: colorScheme.primary.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Icon(
